@@ -5,11 +5,12 @@
   "workspaces": [
     "packages/*",
     "services/*",
-    "infra"
+    "infra",
+    "web"
   ],
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p packages/shared && tsc -p services/upload-api && tsc -p services/processor && tsc -p infra"
+    "typecheck": "tsc -p packages/shared && tsc -p services/upload-api && tsc -p services/processor && tsc -p infra && tsc -p web"
   },
   "engines": {
     "node": ">=22"

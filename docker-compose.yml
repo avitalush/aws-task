@@ -30,6 +30,19 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  # Web app. The browser calls /api/*, which is forwarded to upload-api.
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      API_URL: http://upload-api:3000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - upload-api
+    restart: unless-stopped
+
   # Worker: reads jobs from SQS, validates the CSV from S3, writes results.
   # No public port. Scale with: docker compose up --scale processor=3
   processor:
