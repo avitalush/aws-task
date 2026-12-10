@@ -16,6 +16,20 @@ services:
       - moto
     restart: "no"
 
+  # Receives uploads, serves status and results. Scales separately from the processor.
+  upload-api:
+    build:
+      context: .
+      dockerfile: services/upload-api/Dockerfile
+    environment:
+      AWS_ENDPOINT_URL: http://moto:5000
+    ports:
+      - "3000:3000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
   # Worker: reads jobs from SQS, validates the CSV from S3, writes results.
   # No public port. Scale with: docker compose up --scale processor=3
   processor:
