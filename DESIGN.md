@@ -27,16 +27,16 @@ read as a stream, so a 50 MB file does not need 50 MB of memory.
 
 ### What is unclear in the brief, and my assumptions
 
-| Question I would ask | Assumption for now |
-|---|---|
-| Who may see which reports? | Authentication is out of scope, so there is no user identity: all reports are visible to everyone. In production: SSO and an `ownerId` on every report |
-| Is a negative amount a refund or an error? | Refund: accepted, reduces the total |
-| Are two identical rows a mistake? | Accepted. Duplicate detection is next quarter's feature |
-| Which date formats are valid? | Only ISO `YYYY-MM-DD`. `15/11/2026` could be DD/MM or MM/DD in other files |
-| Currencies without a rate (GBP)? | Row rejected: `UNSUPPORTED_CURRENCY` |
-| When treasury rates arrive, should old reports change? | No. The rates used are stored on each report |
-| A row with no category? | Accepted as `Uncategorized`, so the total stays correct |
-| Retention of files and results? | Kept for now; a production decision |
+| Question I would ask                                   | Assumption for now                                                                                                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Who may see which reports?                             | Authentication is out of scope, so there is no user identity: all reports are visible to everyone. In production: SSO and an `ownerId` on every report |
+| Is a negative amount a refund or an error?             | Refund: accepted, reduces the total                                                                                                                    |
+| Are two identical rows a mistake?                      | Accepted. Duplicate detection is next quarter's feature                                                                                                |
+| Which date formats are valid?                          | Only ISO `YYYY-MM-DD`. `15/11/2026` could be DD/MM or MM/DD in other files                                                                             |
+| Currencies without a rate (GBP)?                       | Row rejected: `UNSUPPORTED_CURRENCY`                                                                                                                   |
+| When treasury rates arrive, should old reports change? | No. The rates used are stored on each report                                                                                                           |
+| A row with no category?                                | Accepted as `Uncategorized`, so the total stays correct                                                                                                |
+| Retention of files and results?                        | Kept for now; a production decision                                                                                                                    |
 
 ## 2. Architecture
 
@@ -55,14 +55,14 @@ upload-api ──► S3        uploads/{reportId}.csv
                   └─► DynamoDB  totals, breakdown, counts, status COMPLETED / FAILED
 ```
 
-| Component | Responsibility |
-|---|---|
-| **web** (React + Vite) | Upload one or more CSV files, list of reports with status, report details |
+| Component                      | Responsibility                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| **web** (React + Vite)         | Upload one or more CSV files, list of reports with status, report details                                    |
 | **upload-api** (Node, Express) | Accept files, store them, create the report, enqueue a job, serve status and results. Does not parse content |
-| **processor** (Node) | Consume jobs, parse and validate, convert to ILS, write results. No public API |
-| **shared** package | Types, config (rates, endpoints), logger, validation as pure functions |
-| **Moto** (pinned image) | Emulates S3, SQS and DynamoDB in one container, no account or token |
-| **init** step | Creates bucket, queue, DLQ and table, so `docker compose up --build` is the only command |
+| **processor** (Node)           | Consume jobs, parse and validate, convert to ILS, write results. No public API                               |
+| **shared** package             | Types, config (rates, endpoints), logger, validation as pure functions                                       |
+| **Moto** (pinned image)        | Emulates S3, SQS and DynamoDB in one container, no account or token                                          |
+| **init** step                  | Creates bucket, queue, DLQ and table, so `docker compose up --build` is the only command                     |
 
 ### Why the file is processed on the server, not in the browser
 
@@ -104,28 +104,28 @@ and several workers can process files in parallel.
 
 ## 3. Decisions where the brief was open
 
-| Topic | Options | Choice | Reason |
-|---|---|---|---|
-| User identity | ID number / localStorage / none | None, all reports visible | Out of scope; an ID number is itself personal data |
-| Where results live | DynamoDB / S3 / both | Summary in DynamoDB, rejected rows in S3 | 400 KB item limit |
-| Progress | Polling / WebSocket / SSE | Polling until a final status | Simple, stateless |
-| Money math | Floats / integer minor units | Integer agorot and cents | No floating-point rounding in totals |
-| Parsing | Load whole file / stream | Stream with `csv-parse` | Constant memory for 50 MB |
-| Listing reports | Scan / GSI | Scan | Small data here; GSI on `createdAt` in production |
-| Duplicate SQS message | Ignore / conditional write | Conditional final write | SQS delivers at least once |
-| File type check | Extension only / content | Both | `.csv` in browser and API for quick feedback; content checked by the processor |
+| Topic                 | Options                         | Choice                                   | Reason                                                                         |
+| --------------------- | ------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
+| User identity         | ID number / localStorage / none | None, all reports visible                | Out of scope; an ID number is itself personal data                             |
+| Where results live    | DynamoDB / S3 / both            | Summary in DynamoDB, rejected rows in S3 | 400 KB item limit                                                              |
+| Progress              | Polling / WebSocket / SSE       | Polling until a final status             | Simple, stateless                                                              |
+| Money math            | Floats / integer minor units    | Integer agorot and cents                 | No floating-point rounding in totals                                           |
+| Parsing               | Load whole file / stream        | Stream with `csv-parse`                  | Constant memory for 50 MB                                                      |
+| Listing reports       | Scan / GSI                      | Scan                                     | Small data here; GSI on `createdAt` in production                              |
+| Duplicate SQS message | Ignore / conditional write      | Conditional final write                  | SQS delivers at least once                                                     |
+| File type check       | Extension only / content        | Both                                     | `.csv` in browser and API for quick feedback; content checked by the processor |
 
 ## 4. API, messages and data
 
 ### API
 
-| Route | Result |
-|---|---|
-| `POST /reports` (multipart, field `file`) | `202 { reportId, status: "QUEUED" }` |
-| `GET /reports` | List: reportId, fileName, status, createdAt |
-| `GET /reports/:id` | status, totalIls, byCategory, acceptedCount, rejectedCount, errorCode, errorMessage |
-| `GET /reports/:id/rejected` | `[{ line, reason }]` |
-| `GET /health` | `200` |
+| Route                                     | Result                                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| `POST /reports` (multipart, field `file`) | `202 { reportId, status: "QUEUED" }`                                                |
+| `GET /reports`                            | List: reportId, fileName, status, createdAt                                         |
+| `GET /reports/:id`                        | status, totalIls, byCategory, acceptedCount, rejectedCount, errorCode, errorMessage |
+| `GET /reports/:id/rejected`               | `[{ line, reason }]`                                                                |
+| `GET /health`                             | `200`                                                                               |
 
 Errors on every route: `{ "error": { "code": "STRING", "message": "human readable text" } }`
 
@@ -152,19 +152,19 @@ any of `date, description, category, amount, currency` (case-insensitive, trimme
 
 **Row level** (row rejected, report continues):
 
-| Case (from the sample) | Decision |
-|---|---|
-| `2026-13-01` | Rejected: `INVALID_DATE` |
-| `15/11/2026` | Rejected: `INVALID_DATE` (ISO only, see assumptions) |
-| `GBP` | Rejected: `UNSUPPORTED_CURRENCY` |
-| `99.999` | Rejected: `INVALID_AMOUNT` (more than 2 decimals is ambiguous) |
-| Wrong number of columns | Rejected: `WRONG_COLUMN_COUNT` |
-| `"1,200.50"` | Accepted: thousands separator removed |
-| `ils`, ` Taxi `, `travel` | Accepted: trimmed, currency upper-cased, category normalized (`travel` = `Travel`) |
-| `-12.00` | Accepted as refund |
-| Empty category | Accepted as `Uncategorized` |
-| Duplicate rows | Accepted |
-| Empty lines | Skipped, not counted |
+| Case (from the sample)  | Decision                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `2026-13-01`            | Rejected: `INVALID_DATE`                                                           |
+| `15/11/2026`            | Rejected: `INVALID_DATE` (ISO only, see assumptions)                               |
+| `GBP`                   | Rejected: `UNSUPPORTED_CURRENCY`                                                   |
+| `99.999`                | Rejected: `INVALID_AMOUNT` (more than 2 decimals is ambiguous)                     |
+| Wrong number of columns | Rejected: `WRONG_COLUMN_COUNT`                                                     |
+| `"1,200.50"`            | Accepted: thousands separator removed                                              |
+| `ils`, `Taxi`, `travel` | Accepted: trimmed, currency upper-cased, category normalized (`travel` = `Travel`) |
+| `-12.00`                | Accepted as refund                                                                 |
+| Empty category          | Accepted as `Uncategorized`                                                        |
+| Duplicate rows          | Accepted                                                                           |
+| Empty lines             | Skipped, not counted                                                               |
 
 Rates come from config (`USD = 3.70`, `EUR = 4.00`) and are saved on the report as `ratesUsed`.
 
@@ -191,15 +191,15 @@ not in logs.
 
 ## 7. Failure modes
 
-| What can go wrong | Handling |
-|---|---|
-| File is not a CSV / header is wrong | Report `FAILED` with `NOT_A_CSV` / `MISSING_COLUMNS` |
-| Same message delivered twice | Final write is conditional (`status <> COMPLETED`); the duplicate is skipped and deleted |
-| Worker or container restarts mid-file | Message becomes visible again and is retried; processing is deterministic, results are overwritten |
-| A message keeps failing | Moved to the DLQ after 3 receives |
-| S3 / DynamoDB / SQS unavailable during upload | API returns `503` in the error format; if the report record exists it is marked `FAILED` |
-| File larger than 60 MB | API returns `413` |
-| Wrong file extension | API returns `400` `UNSUPPORTED_FILE_TYPE` |
+| What can go wrong                             | Handling                                                                                           |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| File is not a CSV / header is wrong           | Report `FAILED` with `NOT_A_CSV` / `MISSING_COLUMNS`                                               |
+| Same message delivered twice                  | Final write is conditional (`status <> COMPLETED`); the duplicate is skipped and deleted           |
+| Worker or container restarts mid-file         | Message becomes visible again and is retried; processing is deterministic, results are overwritten |
+| A message keeps failing                       | Moved to the DLQ after 3 receives                                                                  |
+| S3 / DynamoDB / SQS unavailable during upload | API returns `503` in the error format; if the report record exists it is marked `FAILED`           |
+| File larger than 60 MB                        | API returns `413`                                                                                  |
+| Wrong file extension                          | API returns `400` `UNSUPPORTED_FILE_TYPE`                                                          |
 
 **Consciously not handled:** a report whose message ended in the DLQ stays `PROCESSING`
 (production: DLQ alarm and a reconciliation job that marks old `PROCESSING` reports);

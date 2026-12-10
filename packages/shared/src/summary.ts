@@ -1,5 +1,5 @@
-import { toIlsAgorot } from './currency.js';
-import type { ValidRow } from './validation.js';
+import { toIlsAgorot } from "./currency.js";
+import type { ValidRow } from "./validation.js";
 
 /** Running totals for one report. All money is integer agorot. Built one row at a time (streaming). */
 export interface Summary {
@@ -27,7 +27,8 @@ export function addAccepted(
 ): void {
   const ils = toIlsAgorot(row.amountMinor, row.currency, rates);
   summary.totalIlsAgorot += ils;
-  summary.byCategory[row.category] = (summary.byCategory[row.category] ?? 0) + ils;
+  summary.byCategory[row.category] =
+    (summary.byCategory[row.category] ?? 0) + ils;
   summary.acceptedCount += 1;
 }
 
