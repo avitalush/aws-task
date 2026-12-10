@@ -15,3 +15,16 @@ services:
     depends_on:
       - moto
     restart: "no"
+
+  # Worker: reads jobs from SQS, validates the CSV from S3, writes results.
+  # No public port. Scale with: docker compose up --scale processor=3
+  processor:
+    build:
+      context: .
+      dockerfile: services/processor/Dockerfile
+    environment:
+      AWS_ENDPOINT_URL: http://moto:5000
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
