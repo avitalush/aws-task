@@ -1,0 +1,17 @@
+services:
+  # AWS emulator (S3, SQS, DynamoDB). Pinned version, no account, dummy credentials.
+  moto:
+    image: motoserver/moto:5.0.21
+    ports:
+      - "5000:5000"
+
+  # Runs once: creates the bucket, queues (with DLQ) and table, then exits.
+  init:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    environment:
+      AWS_ENDPOINT_URL: http://moto:5000
+    depends_on:
+      - moto
+    restart: "no"
