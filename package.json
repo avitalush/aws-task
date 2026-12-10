@@ -4,11 +4,12 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "services/*"
+    "services/*",
+    "infra"
   ],
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p packages/shared && tsc -p services/upload-api && tsc -p services/processor"
+    "typecheck": "tsc -p packages/shared && tsc -p services/upload-api && tsc -p services/processor && tsc -p infra"
   },
   "engines": {
     "node": ">=22"
