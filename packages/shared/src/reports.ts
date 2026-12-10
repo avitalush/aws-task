@@ -14,10 +14,12 @@ export const FILE_ERROR_MESSAGES: Readonly<Record<FileErrorCode, string>> = {
 
 export const ROW_ERROR_MESSAGES: Readonly<Record<RowErrorCode, string>> = {
   INVALID_DATE: "The date is not a valid date in the format YYYY-MM-DD.",
-  UNSUPPORTED_CURRENCY: "The currency is not supported. Supported: ILS, USD, EUR.",
+  UNSUPPORTED_CURRENCY:
+    "The currency is not supported. Supported: ILS, USD, EUR.",
   INVALID_AMOUNT:
     "The amount is not a valid number with at most 2 decimal places.",
-  WRONG_COLUMN_COUNT: "The row has a different number of columns than the header.",
+  WRONG_COLUMN_COUNT:
+    "The row has a different number of columns than the header.",
 };
 
 /** One omitted row, as stored in results/{reportId}/rejected.json and returned by the API. */
@@ -36,7 +38,10 @@ export interface JobMessage {
 
 const REPORT_ID = /^[A-Za-z0-9-]{1,64}$/;
 
-export const uploadKey = (reportId: string): string => `uploads/${reportId}.csv`;
+export const isReportId = (value: string): boolean => REPORT_ID.test(value);
+
+export const uploadKey = (reportId: string): string =>
+  `uploads/${reportId}.csv`;
 export const rejectedKey = (reportId: string): string =>
   `results/${reportId}/rejected.json`;
 
