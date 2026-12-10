@@ -168,6 +168,12 @@ any of `date, description, category, amount, currency` (case-insensitive, trimme
 
 Rates come from config (`USD = 3.70`, `EUR = 4.00`) and are saved on the report as `ratesUsed`.
 
+**Conversion and rounding:** each accepted row is converted to integer agorot and rounded
+half away from zero, then added to the total and to its category. So the category totals
+always add up exactly to the report total, and a refund is the exact mirror of an expense.
+If a row has several problems, only the first one is reported, in this order: column
+count, date, amount, currency.
+
 ## 6. Logging and personal data
 
 The rule is not to hide personal data in logs but never to write it:
